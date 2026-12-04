@@ -1,12 +1,32 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+/*
+ * Release signing (Play upload key). Supply ONE of:
+ *  - android/key.properties (git-ignored) with storeFile, storePassword, keyAlias, keyPassword
+ *  - environment variables FOCUSNET_KEYSTORE_PATH, FOCUSNET_KEYSTORE_PASSWORD,
+ *    FOCUSNET_KEY_ALIAS, FOCUSNET_KEY_PASSWORD (used by CI)
+ * See docs/RELEASE_ANDROID.md. Without either, release builds fall back to the
+ * debug key so they still build locally; Google Play rejects debug-signed bundles.
+ */
+val keyProps = Properties().apply {
+    val f = rootProject.file("key.properties")
+    if (f.exists()) f.inputStream().use { load(it) }
+}
+fun signingValue(prop: String, env: String): String? =
+    keyProps.getProperty(prop)?.takeIf { it.isNotBlank() } ?: System.getenv(env)?.takeIf { it.isNotBlank() }
+
+val releaseStoreFile = signingValue("storeFile", "FOCUSNET_KEYSTORE_PATH")
+val hasReleaseSigning = releaseStoreFile != null && file(releaseStoreFile).exists()
+
 android {
     namespace = "io.github.bipulmgr.focusnet"
-    compileSdk = flutter.compileSdkVersion
+    compileSdk = 36
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
@@ -15,25 +35,38 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
+        // Final once the first build is uploaded to Play. Change it before then if you want another id.
         applicationId = "io.github.bipulmgr.focusnet"
-        // You can update the following values to match your application needs.
-        // For more information, see: https://flutter.dev/to/review-gradle-config.
-        minSdk = flutter.minSdkVersion
-        targetSdk = flutter.targetSdkVersion
-        // Uses the version code from pubspec.yaml. When using split APKs, 1000 * ABI_VERSION
-        // is added automatically by Flutter. (https://developer.android.com/studio/build/configure-apk-splits#configure-APK-versions)
-        // You can force using the value of versionCode by specifying the `-P force-version-code-ignoring-abi=true`
-        // flag during build.
+        // Android 10: VpnService.Builder.setBlocking/setMetered and the per-app VPN APIs FocusNet relies on.
+        minSdk = 29
+        // Google Play requires API 36 for new apps and updates from 31 Aug 2026.
+        targetSdk = 36
         versionCode = flutter.versionCode
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        if (hasReleaseSigning) {
+            create("release") {
+                storeFile = file(releaseStoreFile!!)
+                storePassword = signingValue("storePassword", "FOCUSNET_KEYSTORE_PASSWORD")
+                keyAlias = signingValue("keyAlias", "FOCUSNET_KEY_ALIAS")
+                keyPassword = signingValue("keyPassword", "FOCUSNET_KEY_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = if (hasReleaseSigning) {
+                signingConfigs.getByName("release")
+            } else {
+                logger.warn("FocusNet: no release keystore configured; signing release with the DEBUG key (not uploadable to Play).")
+                signingConfigs.getByName("debug")
+            }
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
     }
 }
