@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- Screen Time API. Development use is available to any team; TestFlight/App Store
+	     distribution requires Apple to approve the Family Controls (Distribution) request. -->
+	<key>com.apple.developer.family-controls</key>
+	<true/>
+	<!-- Shared with the DeviceActivity / Shield extensions in ios/ScreenTimeExtensions. -->
+	<key>com.apple.security.application-groups</key>
+	<array>
+		<string>group.io.github.bipulmgr.focusnet</string>
+	</array>
+</dict>
+</plist>
