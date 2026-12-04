@@ -1,4 +1,4 @@
-package io.github.bipulmgr.focusnet.platform
+package com.bipulmgr.focusnet.platform
 
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -33,11 +33,11 @@ class FocusAlarmReceiver : BroadcastReceiver() {
     }
 
     companion object {
-        const val ACTION_EXPIRE = "io.github.bipulmgr.focusnet.action.EXPIRE"
-        const val ACTION_END = "io.github.bipulmgr.focusnet.action.END"
-        const val ACTION_PAUSE = "io.github.bipulmgr.focusnet.action.PAUSE"
-        const val ACTION_RESUME = "io.github.bipulmgr.focusnet.action.RESUME"
-        const val ACTION_SCHEDULE_START = "io.github.bipulmgr.focusnet.action.SCHEDULE_START"
+        const val ACTION_EXPIRE = "com.bipulmgr.focusnet.action.EXPIRE"
+        const val ACTION_END = "com.bipulmgr.focusnet.action.END"
+        const val ACTION_PAUSE = "com.bipulmgr.focusnet.action.PAUSE"
+        const val ACTION_RESUME = "com.bipulmgr.focusnet.action.RESUME"
+        const val ACTION_SCHEDULE_START = "com.bipulmgr.focusnet.action.SCHEDULE_START"
         const val EXTRA_SCHEDULE_ID = "scheduleId"
     }
 }

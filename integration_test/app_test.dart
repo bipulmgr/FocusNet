@@ -18,7 +18,7 @@ void main() {
     if (caps.isAndroid) {
       final apps = await platform.getInstalledApplications();
       expect(apps, isNotEmpty, reason: 'launchable apps should be visible via <queries>');
-      expect(apps.any((a) => a.packageName == 'io.github.bipulmgr.focusnet'), isFalse, reason: 'FocusNet never lists itself');
+      expect(apps.any((a) => a.packageName == 'com.bipulmgr.focusnet'), isFalse, reason: 'FocusNet never lists itself');
       final status = await platform.getRestrictionStatus();
       expect(status.state, isNot(EngineState.error));
       // An empty blocklist must be rejected natively, never turned into a VPN.

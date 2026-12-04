@@ -62,7 +62,7 @@ The `CI` workflow then uploads a signed `app-release.aab` artifact. Without the 
 ## 3. Play Console checklist
 
 - ☐ Create the app (default language, app name **FocusNet**, type App, Free).
-- ☐ Application ID is `io.github.bipulmgr.focusnet` (permanent after the first upload; change `applicationId` in `android/app/build.gradle.kts` first if you want another).
+- ✅ Application ID is `com.bipulmgr.focusnet`, matching the app registered in Play Console (it can never change after the first upload).
 - ☐ Testing → Internal testing → create a release, upload `app-release.aab`, add tester emails/Google Group, roll out.
 - ☐ **App content → VPN service declaration** (`VpnService`). Category: device security / firewall–style "app usage control". Suggested text:
   > FocusNet is a personal focus tool that lets the user take selected apps offline for a chosen time. It uses VpnService to create a local, on-device VPN that includes only the apps the user selects (addAllowedApplication). Packets from those apps are discarded on the device. No traffic is forwarded to any server, decrypted, inspected, logged, or shared, and apps the user did not select are not routed through the VPN. A prominent disclosure is shown in-app before Android's VPN consent dialog.

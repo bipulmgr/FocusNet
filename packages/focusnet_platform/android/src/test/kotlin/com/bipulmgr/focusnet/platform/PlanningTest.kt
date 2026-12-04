@@ -1,4 +1,4 @@
-package io.github.bipulmgr.focusnet.platform
+package com.bipulmgr.focusnet.platform
 
 import java.time.LocalDateTime
 import java.time.ZoneId
@@ -9,7 +9,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class EnforcementPlannerTest {
-    private val own = "io.github.bipulmgr.focusnet"
+    private val own = "com.bipulmgr.focusnet"
     private val protected = setOf("com.android.settings", "com.google.android.dialer")
 
     @Test
