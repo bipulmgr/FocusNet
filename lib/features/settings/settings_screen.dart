@@ -176,6 +176,7 @@ class SettingsScreen extends ConsumerWidget {
   static String _permSummary(PlatformCapabilities caps, PermissionSnapshot? p) {
     if (p == null) return 'Checking…';
     if (caps.isIOS) return p.familyControls.isGranted ? 'Screen Time allowed' : 'Screen Time not allowed yet';
+    if (!caps.isAndroid) return 'Not available on this device';
     final missing = <String>[
       if (!p.vpn.isGranted) 'VPN',
       if (!p.postNotifications.isGranted) 'notifications',

@@ -42,6 +42,22 @@ cd android && ./gradlew :focusnet_platform:testDebugUnitTest   # Kotlin tests
 flutter build appbundle     # release AAB (see docs/RELEASE_ANDROID.md for signing)
 ```
 
+### UI preview in a browser
+
+```bash
+flutter run -d chrome
+```
+
+The browser build is a preview of the screens only. Modes, schedules and settings are saved in the browser, but sessions can't start because a web page can't take other apps offline. A banner says so at the top.
+
+### On an Android phone or emulator (Windows, macOS or Linux)
+
+The firewall only runs on Android 10+.
+
+* **Phone:** turn on Developer options (Settings › About phone › tap *Build number* 7 times), then turn on *USB debugging*. Plug the phone in, accept the prompt on the phone, and check that `flutter devices` lists it. On Windows you may need your phone maker's USB driver.
+* **Emulator:** in Android Studio open *Device Manager*, create a Pixel device with a recent system image (API 34+), start it, and check `flutter devices`.
+* Then run `flutter run` (or `flutter run -d <device id>`). To install a build without a cable, download `app-debug.apk` from the `focusnet-android` artifact of a CI run and open it on the phone.
+
 Requires Flutter 3.50.1 (Dart 3.14) and JDK 17+. CI (`.github/workflows/ci.yml`) analyzes, tests, builds the APK/AAB and builds iOS without codesigning on every push.
 
 ## Docs
