@@ -73,7 +73,7 @@ The `CI` workflow then uploads a signed `app-release.aab` artifact. Without the 
 - ☐ Privacy policy URL: publish `docs/PRIVACY_POLICY.md` (e.g. GitHub Pages or the repo file URL) and paste the link.
 - ☐ Content rating questionnaire (utility/productivity, no user content).
 - ☐ Target audience: 18+ or 13+ (not designed for children; avoid the Families program because of VPN use).
-- ☐ Store listing: short description, full description, 512×512 icon, feature graphic 1024×500, at least 2 phone screenshots (take on a device; the PNGs in `docs/screenshots` are widget-test renders).
+- ☐ Store listing: paste the name and descriptions and upload the icon, feature graphic and screenshots from [`store/LISTING.md`](../store/LISTING.md).
 - ☐ Ads: No.
 
 ✅ Done in the repo: targetSdk 36, minSdk 29, R8 shrinking, release signing config, adaptive + themed icon, no INTERNET permission in release, backup disabled, prominent VPN disclosure, foreground-service type declared, launcher-only package visibility.
