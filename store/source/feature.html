@@ -1,0 +1,28 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face { font-family: Bricolage; src: url(../../assets/fonts/BricolageGrotesque.ttf); }
+@font-face { font-family: Figtree; src: url(../../assets/fonts/Figtree.ttf); }
+html, body { margin: 0; }
+.fg { width: 1024px; height: 500px; position: relative; overflow: hidden;
+  background: radial-gradient(circle at 85% 20%, rgba(20,184,166,.35), transparent 45%),
+              linear-gradient(135deg, #6366F1 0%, #4F46E5 55%, #4338CA 100%); }
+.copy { position: absolute; left: 72px; top: 0; bottom: 0; width: 540px; display: flex; flex-direction: column; justify-content: center; color: #fff; }
+.brand { display: flex; align-items: center; gap: 18px; }
+.brand img { width: 76px; height: 76px; border-radius: 20px; box-shadow: 0 6px 18px rgba(15,23,42,.25); }
+.name { font: 700 52px/1 Bricolage, sans-serif; letter-spacing: -1px; }
+h1 { font: 700 38px/1.15 Bricolage, sans-serif; letter-spacing: -.5px; margin: 34px 0 14px; }
+p { font: 500 21px/1.4 Figtree, sans-serif; margin: 0; color: #E0E7FF; }
+.dot { display:inline-block; width:10px; height:10px; border-radius:50%; background:#5EEAD4; margin-right:10px; vertical-align: 2px; }
+.shot { position: absolute; right: 64px; top: 46px; width: 300px; height: 454px; border-radius: 28px 28px 0 0; overflow: hidden;
+  box-shadow: 0 20px 50px rgba(15,23,42,.35); background: #F8FAFC; }
+.shot img { width: 100%; display: block; }
+</style></head>
+<body><div class="fg">
+  <div class="copy">
+    <div class="brand"><img src="../icon_512.png"><span class="name">FocusNet</span></div>
+    <h1>Take distracting apps offline.<br>Keep the rest online.</h1>
+    <p><span class="dot"></span>Per-app focus sessions that run on your phone</p>
+  </div>
+  <div class="shot"><img src="../screenshots/phone/02_session.png"></div>
+</div></body></html>
