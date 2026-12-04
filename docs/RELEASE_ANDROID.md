@@ -22,12 +22,25 @@ keyAlias=focusnet-upload
 keyPassword=…
 ```
 
+On Windows, write the path with forward slashes, for example `storeFile=C:/Users/you/keys/focusnet-upload.jks`. Backslashes are read as escape characters and the key won't be found.
+
 Then:
 
 ```bash
 flutter build appbundle --release
 # → build/app/outputs/bundle/release/app-release.aab
 ```
+
+Check that the bundle is signed with your upload key and not the debug key:
+
+```bash
+keytool -printcert -jarfile build/app/outputs/bundle/release/app-release.aab
+# Owner should be your name (CN=…), not "CN=Android Debug"
+```
+
+If the build says it is falling back to the debug key, Gradle didn't find `android/key.properties` or the `storeFile` path in it.
+
+Windows: if a build fails with `Could not close incremental caches`, it is Kotlin's incremental compiler tripping over the project and the Flutter pub cache being on different drives. `android/gradle.properties` sets `kotlin.incremental=false` to avoid it; after pulling that change, run `flutter clean` once and build again.
 
 ### Option B: build on GitHub Actions
 

@@ -50,4 +50,8 @@ app.*.map.json
 # Signing material (never commit)
 *.jks
 *.keystore
-android/key.properties
+key.properties
+**/key.properties
+*.p12
+*.pfx
+*.pem
