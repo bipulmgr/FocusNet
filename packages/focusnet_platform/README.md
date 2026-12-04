@@ -1,15 +1,8 @@
 # focusnet_platform
 
-A new Flutter plugin project.
+Local Flutter plugin used by FocusNet. One Dart API (`FocusNetPlatform`) over:
 
-## Getting Started
+* **Android (Kotlin)**: `FocusVpnService` local per-app firewall, `FocusEngine` sessions, alarms, boot recovery, schedules, optional notification filter.
+* **iOS (Swift)**: Screen Time authorization, FamilyActivityPicker, ManagedSettings shields, DeviceActivity monitoring.
 
-This project is a starting point for a Flutter
-[plug-in package](https://flutter.dev/to/develop-plugins),
-a specialized package that includes platform-specific implementation code for
-Android and/or iOS.
-
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
-
+See `../../docs/ARCHITECTURE.md`.

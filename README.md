@@ -1,17 +1,58 @@
-# focusnet
+# FocusNet
 
-A new Flutter project.
+**Control your connection. Protect your focus.**
 
-## Getting Started
+FocusNet takes chosen apps offline for a set time (WhatsApp, Instagram, Telegram…) while everything else (Gmail, Chrome, Teams, calls) stays connected. When the timer ends, access comes back on its own.
 
-This project is a starting point for a Flutter application.
+* **Android 10+**: a real per-app firewall built on a local `VpnService`. Restricted apps' traffic is discarded on the device; nothing is sent to any server.
+* **iPhone (iOS 16+)**: the closest thing Apple allows, Screen Time shields. Picked apps can't be opened during a session. iPhone does not allow per-app internet blocking, and FocusNet does not claim it.
 
-A few resources to get you started if this is your first Flutter project:
+One Flutter/Dart codebase drives both. The only native code is the local plugin in `packages/focusnet_platform` (Kotlin for Android, Swift for iOS) behind a single typed Dart API.
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+| Home, idle | Home, focusing | Session | Apps |
+| --- | --- | --- | --- |
+| ![](docs/screenshots/home_idle.png) | ![](docs/screenshots/home_active.png) | ![](docs/screenshots/session.png) | ![](docs/screenshots/apps.png) |
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+| Modes | Stats | Dark | Permissions |
+| --- | --- | --- | --- |
+| ![](docs/screenshots/modes.png) | ![](docs/screenshots/stats.png) | ![](docs/screenshots/home_active_dark.png) | ![](docs/screenshots/permissions.png) |
+
+_These images are widget-test renders with sample apps (`test/screenshots`), not device screenshots._
+
+## Features
+
+* App list with search, filters, system-app toggle, select all / none / common distractions; protected apps (phone, settings, emergency, FocusNet) can never be restricted.
+* Block-list and allow-list modes.
+* Focus modes: Meeting, Work, Study, Deep focus, Sleep, Personal time, plus custom modes (create, edit, duplicate, delete).
+* Timer: 5 min to 4 hr, until a time, custom, or until you turn it off. Pause, resume, extend, end.
+* Sessions end on time even if FocusNet is closed, survive reboots, and stop cleanly if VPN access is revoked or another VPN starts.
+* Ongoing notification with time left, Pause and End buttons. "Restore all internet" everywhere.
+* Optional dismissal of restricted apps' notifications (Android, with Notification access; never reads content).
+* Recurring schedules (Android): weekdays, nights, overnight windows, DST and time-zone aware.
+* Local statistics: today, week, streak, completion, average, most-restricted apps.
+* Light and dark themes, dynamic type, haptics, accessible labels. No account, no analytics, no network permission in release.
+
+## Run it
+
+```bash
+flutter pub get
+flutter run                 # Android device/emulator (API 29+)
+flutter test                # Dart tests
+cd android && ./gradlew :focusnet_platform:testDebugUnitTest   # Kotlin tests
+flutter build appbundle     # release AAB (see docs/RELEASE_ANDROID.md for signing)
+```
+
+Requires Flutter 3.50.1 (Dart 3.14) and JDK 17+. CI (`.github/workflows/ci.yml`) analyzes, tests, builds the APK/AAB and builds iOS without codesigning on every push.
+
+## Docs
+
+* [Architecture](docs/ARCHITECTURE.md)
+* [Platform capability matrix](docs/PLATFORM_CAPABILITIES.md)
+* [Play Internal testing release checklist](docs/RELEASE_ANDROID.md)
+* [iOS setup, entitlements, App Store checklist](docs/IOS_SETUP.md)
+* [Testing: automated suites and real-device checklist](docs/TESTING.md)
+* [Known limitations and troubleshooting](docs/TROUBLESHOOTING.md)
+* [Privacy policy draft](docs/PRIVACY_POLICY.md), [Terms draft](docs/TERMS.md)
+* [Implementation tracking](docs/IMPLEMENTATION_TRACKING.md)
+
+Fonts: Bricolage Grotesque and Figtree, bundled under the SIL Open Font License (`assets/fonts`).
