@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -50,6 +51,28 @@ class _FocusNetAppState extends ConsumerState<FocusNetApp> with WidgetsBindingOb
       darkTheme: _dark,
       themeMode: themeMode,
       routerConfig: ref.watch(routerProvider),
+      // In a wide browser window, keep the phone layout instead of stretching it.
+      builder: kIsWeb ? (context, child) => _PhoneFrame(child: child!) : null,
+    );
+  }
+}
+
+class _PhoneFrame extends StatelessWidget {
+  const _PhoneFrame({required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final width = MediaQuery.sizeOf(context).width;
+    if (width <= 520) return child;
+    return ColoredBox(
+      color: Theme.of(context).colorScheme.surfaceContainerHighest,
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 440),
+          child: Material(elevation: 8, child: child),
+        ),
+      ),
     );
   }
 }

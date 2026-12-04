@@ -1,6 +1,8 @@
 import 'package:path/path.dart' as p;
 import 'package:sqflite/sqflite.dart';
 
+import 'db_factory.dart';
+
 /// Local SQLite store for profiles, schedules and session history.
 /// Nothing in here ever leaves the device.
 class FocusDatabase {
@@ -10,7 +12,7 @@ class FocusDatabase {
   static const _version = 1;
 
   static Future<FocusDatabase> open({DatabaseFactory? factory, String? path}) async {
-    final f = factory ?? databaseFactory;
+    final f = factory ?? platformDatabaseFactory;
     final dbPath = path ?? p.join(await f.getDatabasesPath(), 'focusnet.db');
     final db = await f.openDatabase(
       dbPath,

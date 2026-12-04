@@ -30,6 +30,8 @@ jobs:
       - name: Plugin Dart tests
         working-directory: packages/focusnet_platform
         run: flutter test
+      - name: Web UI preview build
+        run: flutter build web --release --no-web-resources-cdn
 
   android:
     name: Android build (APK + AAB) and Kotlin unit tests

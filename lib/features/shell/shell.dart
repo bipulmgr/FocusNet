@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/theme.dart';
 import '../../core/providers.dart';
+import '../../core/widgets/widgets.dart';
 
 /// Bottom navigation: Home, Apps, Focus, Stats, Settings.
 class AppShell extends ConsumerWidget {
@@ -14,8 +15,26 @@ class AppShell extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final caps = ref.watch(capabilitiesProvider).value;
     final appsLabel = caps?.isIOS == true ? 'Shield' : 'Apps';
+    final preview = caps != null && caps.platform == 'unsupported';
     return Scaffold(
-      body: shell,
+      body: preview
+          ? Column(
+              children: [
+                SafeArea(
+                  bottom: false,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                    child: Notice(
+                      tone: NoticeTone.info,
+                      icon: Icons.visibility_outlined,
+                      message: 'Preview only. Taking apps offline needs the Android app (iPhone uses Screen Time), so sessions can\'t start here.',
+                    ),
+                  ),
+                ),
+                Expanded(child: MediaQuery.removePadding(context: context, removeTop: true, child: shell)),
+              ],
+            )
+          : shell,
       bottomNavigationBar: DecoratedBox(
         decoration: BoxDecoration(border: Border(top: BorderSide(color: context.fn.line))),
         child: NavigationBar(
