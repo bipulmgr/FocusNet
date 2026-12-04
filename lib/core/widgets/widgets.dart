@@ -88,7 +88,7 @@ class AppIconStack extends ConsumerWidget {
     final shown = packages.take(max).toList();
     final extra = packages.length - shown.length;
     final ring = ringColor ?? context.colors.surface;
-    final step = size * 0.68;
+    final step = size * 0.8;
     final width = shown.isEmpty ? 0.0 : step * (shown.length - 1) + size + (extra > 0 ? step : 0);
     return SizedBox(
       height: size + 4,
