@@ -1,4 +1,4 @@
-package io.github.bipulmgr.focusnet.platform
+package com.bipulmgr.focusnet.platform
 
 import android.app.Notification
 import android.content.BroadcastReceiver
@@ -269,8 +269,8 @@ class FocusVpnService : VpnService() {
 
     companion object {
         private const val TAG = "FocusVpnService"
-        const val ACTION_APPLY = "io.github.bipulmgr.focusnet.action.APPLY"
-        const val ACTION_STOP = "io.github.bipulmgr.focusnet.action.STOP_VPN"
+        const val ACTION_APPLY = "com.bipulmgr.focusnet.action.APPLY"
+        const val ACTION_STOP = "com.bipulmgr.focusnet.action.STOP_VPN"
 
         private const val MTU = 1500
         private const val TUN_V4 = "10.215.173.1"

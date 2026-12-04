@@ -4,13 +4,13 @@
 
 * `flutter build ios --no-codesign` compiles the app and the Swift plugin (checked in CI).
 * The plugin implements authorization, Apple's app picker, shields (block list and allow list), pause/resume/extend, and in-app expiry.
-* `Runner/Runner.entitlements` requests Family Controls and the App Group `group.io.github.bipulmgr.focusnet`.
+* `Runner/Runner.entitlements` requests Family Controls and the App Group `group.com.bipulmgr.focusnet`.
 
 ## Blockers that need you (and a Mac)
 
 1. **Apple Developer Program** membership and Xcode on a Mac.
 2. **Family Controls entitlement.** Development use works for any team on your own devices. For TestFlight or the App Store, request *Family Controls (Distribution)* at https://developer.apple.com/contact/request/family-controls-distribution for the app **and each extension** bundle ID. Approval is Apple's decision and can take weeks.
-3. **App Group** `group.io.github.bipulmgr.focusnet` registered in the developer portal and enabled on the app and all three extensions.
+3. **App Group** `group.com.bipulmgr.focusnet` registered in the developer portal and enabled on the app and all three extensions.
 4. **Add the three extension targets** in Xcode (they cannot be generated reliably without Xcode):
    * File → New → Target → *Device Activity Monitor Extension* → name `DeviceActivityMonitorExtension`, replace its Swift file with `ios/ScreenTimeExtensions/DeviceActivityMonitorExtension/DeviceActivityMonitorExtension.swift`.
    * *Shield Configuration Extension* → `ShieldConfigurationExtension`, same pattern.

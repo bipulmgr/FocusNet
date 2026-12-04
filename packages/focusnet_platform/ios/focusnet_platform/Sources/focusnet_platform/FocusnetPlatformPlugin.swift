@@ -17,11 +17,11 @@ import UserNotifications
 ///
 /// Requires the Family Controls capability (development entitlement works on
 /// your own devices; App Store / TestFlight distribution needs Apple's
-/// approval) and the App Group `group.io.github.bipulmgr.focusnet`, shared with
+/// approval) and the App Group `group.com.bipulmgr.focusnet`, shared with
 /// the extensions in `ios/ScreenTimeExtensions`.
 public class FocusnetPlatformPlugin: NSObject, FlutterPlugin, FlutterStreamHandler {
 
-  static let appGroup = "group.io.github.bipulmgr.focusnet"
+  static let appGroup = "group.com.bipulmgr.focusnet"
   static let storeName = ManagedSettingsStore.Name("focusnet.session")
   static let activityName = DeviceActivityName("focusnet.session")
   /// DeviceActivity intervals must be at least 15 minutes long.

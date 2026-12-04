@@ -25,7 +25,7 @@ val releaseStoreFile = signingValue("storeFile", "FOCUSNET_KEYSTORE_PATH")
 val hasReleaseSigning = releaseStoreFile != null && file(releaseStoreFile).exists()
 
 android {
-    namespace = "io.github.bipulmgr.focusnet"
+    namespace = "com.bipulmgr.focusnet"
     compileSdk = 36
     ndkVersion = flutter.ndkVersion
 
@@ -36,7 +36,7 @@ android {
 
     defaultConfig {
         // Final once the first build is uploaded to Play. Change it before then if you want another id.
-        applicationId = "io.github.bipulmgr.focusnet"
+        applicationId = "com.bipulmgr.focusnet"
         // Android 10: VpnService.Builder.setBlocking/setMetered and the per-app VPN APIs FocusNet relies on.
         minSdk = 29
         // Google Play requires API 36 for new apps and updates from 31 Aug 2026.

@@ -1,4 +1,4 @@
-package io.github.bipulmgr.focusnet.platform
+package com.bipulmgr.focusnet.platform
 
 import android.app.Notification
 import android.app.NotificationChannel

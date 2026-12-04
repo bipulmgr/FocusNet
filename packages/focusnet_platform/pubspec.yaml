@@ -20,7 +20,7 @@ flutter:
   plugin:
     platforms:
       android:
-        package: io.github.bipulmgr.focusnet.platform
+        package: com.bipulmgr.focusnet.platform
         pluginClass: FocusnetPlatformPlugin
       ios:
         pluginClass: FocusnetPlatformPlugin

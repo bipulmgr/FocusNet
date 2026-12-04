@@ -7,7 +7,7 @@ import ManagedSettings
 /// end warning fires). Runs even when the FocusNet app is not.
 class DeviceActivityMonitorExtension: DeviceActivityMonitor {
   private let store = ManagedSettingsStore(named: ManagedSettingsStore.Name("focusnet.session"))
-  private let defaults = UserDefaults(suiteName: "group.io.github.bipulmgr.focusnet")
+  private let defaults = UserDefaults(suiteName: "group.com.bipulmgr.focusnet")
 
   override func intervalDidEnd(for activity: DeviceActivityName) {
     super.intervalDidEnd(for: activity)

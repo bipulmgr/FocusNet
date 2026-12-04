@@ -1,4 +1,4 @@
-group = "io.github.bipulmgr.focusnet.platform"
+group = "com.bipulmgr.focusnet.platform"
 version = "1.0-SNAPSHOT"
 
 buildscript {
@@ -26,7 +26,7 @@ plugins {
 }
 
 android {
-    namespace = "io.github.bipulmgr.focusnet.platform"
+    namespace = "com.bipulmgr.focusnet.platform"
 
     compileSdk = 36
 

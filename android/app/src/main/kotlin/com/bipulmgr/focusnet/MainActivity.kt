@@ -1,4 +1,4 @@
-package io.github.bipulmgr.focusnet
+package com.bipulmgr.focusnet
 
 import io.flutter.embedding.android.FlutterActivity
 
