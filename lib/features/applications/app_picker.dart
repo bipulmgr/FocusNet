@@ -84,7 +84,7 @@ class _AppPickerSheetState extends ConsumerState<_AppPickerSheet> {
                   itemBuilder: (context, i) {
                     final a = visible[i];
                     final on = _selected.contains(a.packageName);
-                    return CheckboxListTile(
+                    return SwitchListTile(
                       value: a.isProtected ? (allow ? true : false) : on,
                       onChanged: a.isProtected
                           ? null

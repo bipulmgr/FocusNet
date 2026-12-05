@@ -27,7 +27,7 @@ _These images are widget-test renders with sample apps (`test/screenshots`), not
 * Timer: 5 min to 4 hr, until a time, custom, or until you turn it off. Pause, resume, extend, end.
 * Sessions end on time even if FocusNet is closed, survive reboots, and stop cleanly if VPN access is revoked or another VPN starts.
 * Ongoing notification with time left, Pause and End buttons. "Restore all internet" everywhere.
-* Optional dismissal of restricted apps' notifications (Android, with Notification access; never reads content).
+* Hides notifications from offline apps (Android, on by default, needs Notification access; never reads content). Apps like Instagram, Messenger and Telegram still receive messages through Google's push service while offline, so without this their notifications keep appearing.
 * Recurring schedules (Android): weekdays, nights, overnight windows, DST and time-zone aware.
 * Local statistics: today, week, streak, completion, average, most-restricted apps.
 * Light and dark themes, dynamic type, haptics, accessible labels. No account, no analytics, no network permission in release.

@@ -219,7 +219,7 @@ class AppSettings {
   const AppSettings({
     this.themeMode = ThemeMode.system,
     this.defaultFocusDuration = const Duration(minutes: 30),
-    this.notificationManagementByDefault = false,
+    this.notificationManagementByDefault = true,
     this.onboardingCompleted = false,
     this.hapticsEnabled = true,
   });

@@ -281,7 +281,7 @@ class _AppRow extends StatelessWidget {
         onChanged: (_) => onToggle(),
       );
     } else {
-      control = Checkbox(value: selected, onChanged: sessionActive ? null : (_) => onToggle());
+      control = Switch(value: selected, onChanged: sessionActive ? null : (_) => onToggle());
     }
     return MergeSemantics(
       child: ListTile(

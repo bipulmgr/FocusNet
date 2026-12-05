@@ -20,6 +20,26 @@ void main() {
     expect(fake.startRequests.single.duration, const Duration(minutes: 30));
   });
 
+  test('every app the user picked reaches native, with notification hiding on by default', () async {
+    final fake = FakeFocusNetPlatform();
+    final c = await makeContainer(platform: fake);
+    const picked = ['com.whatsapp', 'com.instagram.android', 'com.facebook.orca', 'org.telegram.messenger'];
+    await c.read(sessionActionsProvider).start(draft(packages: picked));
+    final req = fake.startRequests.single;
+    expect(req.packages, picked);
+    // Instagram, Messenger and Telegram get messages via Google's push service,
+    // so hiding offline apps' notifications must be on unless the user turned it off.
+    expect(req.notificationManagement, isTrue);
+  });
+
+  test('notification hiding follows the app-wide setting', () async {
+    final fake = FakeFocusNetPlatform();
+    final c = await makeContainer(platform: fake);
+    await c.read(settingsProvider.notifier).update((s) => s.copyWith(notificationManagementByDefault: false));
+    await c.read(sessionActionsProvider).start(draft());
+    expect(fake.startRequests.single.notificationManagement, isFalse);
+  });
+
   test('empty selection never reaches native', () async {
     final fake = FakeFocusNetPlatform();
     final c = await makeContainer(platform: fake);

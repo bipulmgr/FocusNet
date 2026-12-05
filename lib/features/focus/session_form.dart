@@ -156,25 +156,6 @@ class SessionConfigFields extends ConsumerWidget {
             ],
           ),
         ),
-        if (caps.supportsNotificationDismissal) ...[
-          _Label('Notifications'),
-          Section(
-            padding: const EdgeInsets.symmetric(horizontal: 20),
-            footer: 'Needs Notification access. FocusNet only checks which app posted, never the content. '
-                'Dismissed notifications may not be recoverable, and some may appear briefly first.',
-            children: [
-              SwitchListTile(
-                value: c.notifications,
-                title: const Text('Dismiss their notifications'),
-                subtitle: const Text('From restricted apps, during the session'),
-                onChanged: (v) {
-                  c.notifications = v;
-                  onChanged();
-                },
-              ),
-            ],
-          ),
-        ],
       ],
     );
   }
