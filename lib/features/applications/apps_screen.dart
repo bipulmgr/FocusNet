@@ -293,15 +293,17 @@ class _AppRow extends StatelessWidget {
           child: Row(
             children: [
               NetStatusLabel(net),
-              const SizedBox(width: 8),
-              Flexible(
-                child: Text(
-                  protected ? (app.protectionReason ?? '') : app.packageName,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: context.type.labelSmall!.copyWith(color: context.fn.inkMuted),
+              if (protected && app.protectionReason != null) ...[
+                const SizedBox(width: 8),
+                Flexible(
+                  child: Text(
+                    app.protectionReason!,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: context.type.labelSmall!.copyWith(color: context.fn.inkMuted),
+                  ),
                 ),
-              ),
+              ],
             ],
           ),
         ),

@@ -117,7 +117,9 @@ class SettingsRepository {
           orElse: () => ThemeMode.system,
         ),
         defaultFocusDuration: Duration(minutes: _prefs.getInt('default_minutes') ?? 30),
-        notificationManagementByDefault: _prefs.getBool('notif_default') ?? true,
+        // 'hide_notifs' replaces 'notif_default': older builds stored false there as
+        // soon as any setting changed, which silently turned hiding off.
+        notificationManagementByDefault: _prefs.getBool('hide_notifs') ?? true,
         onboardingCompleted: _prefs.getBool('onboarded') ?? false,
         hapticsEnabled: _prefs.getBool('haptics') ?? true,
       );
@@ -128,7 +130,7 @@ class SettingsRepository {
   Future<void> save(AppSettings s) async {
     await _prefs.setString('theme', s.themeMode.name);
     await _prefs.setInt('default_minutes', s.defaultFocusDuration.inMinutes);
-    await _prefs.setBool('notif_default', s.notificationManagementByDefault);
+    await _prefs.setBool('hide_notifs', s.notificationManagementByDefault);
     await _prefs.setBool('onboarded', s.onboardingCompleted);
     await _prefs.setBool('haptics', s.hapticsEnabled);
   }

@@ -32,6 +32,13 @@ void main() {
     expect(req.notificationManagement, isTrue);
   });
 
+  test('an old saved "off" from earlier builds no longer turns hiding off', () async {
+    final fake = FakeFocusNetPlatform();
+    final c = await makeContainer(platform: fake, prefs: const {'onboarded': true, 'notif_default': false});
+    await c.read(sessionActionsProvider).start(draft());
+    expect(fake.startRequests.single.notificationManagement, isTrue);
+  });
+
   test('notification hiding follows the app-wide setting', () async {
     final fake = FakeFocusNetPlatform();
     final c = await makeContainer(platform: fake);
