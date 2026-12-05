@@ -79,8 +79,8 @@ class SettingsScreen extends ConsumerWidget {
                 ),
                 if (caps.supportsNotificationDismissal)
                   SwitchListTile(
-                    title: const Text('Dismiss notifications by default'),
-                    subtitle: const Text('For new modes and manual sessions'),
+                    title: const Text('Hide notifications from offline apps'),
+                    subtitle: const Text('Messages can still arrive through Google\'s push service. Needs Notification access.'),
                     value: settings.notificationManagementByDefault,
                     onChanged: (v) => ctl.update((s) => s.copyWith(notificationManagementByDefault: v)),
                   ),

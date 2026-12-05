@@ -107,13 +107,17 @@ class SettingsRepository {
   SettingsRepository(this._prefs);
   final SharedPreferences _prefs;
 
+  /// Whether FocusNet already offered Notification access after a session start.
+  bool get notificationAccessAsked => _prefs.getBool('notif_access_asked') ?? false;
+  Future<void> setNotificationAccessAsked() => _prefs.setBool('notif_access_asked', true);
+
   AppSettings load() => AppSettings(
         themeMode: ThemeMode.values.firstWhere(
           (m) => m.name == _prefs.getString('theme'),
           orElse: () => ThemeMode.system,
         ),
         defaultFocusDuration: Duration(minutes: _prefs.getInt('default_minutes') ?? 30),
-        notificationManagementByDefault: _prefs.getBool('notif_default') ?? false,
+        notificationManagementByDefault: _prefs.getBool('notif_default') ?? true,
         onboardingCompleted: _prefs.getBool('onboarded') ?? false,
         hapticsEnabled: _prefs.getBool('haptics') ?? true,
       );

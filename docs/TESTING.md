@@ -33,7 +33,7 @@ None of these have been run yet: they need a physical Android phone (and an iPho
 | 13 | Disconnect FocusNet in Settings > VPN | Session ends as "VPN turned off", all apps online | ☐ |
 | 14 | Start another VPN app during a session | FocusNet session ends cleanly; warning shown before starting | ☐ |
 | 15 | Reboot during a session | Session resumes after boot (or ends if expired) | ☐ |
-| 16 | Push notification to a blocked app | May still arrive via Google services; with Notification access on, it is dismissed | ☐ |
+| 16 | Message to a blocked Instagram / Messenger / Telegram | Arrives via Google's push service; with Notification access on, its notification is hidden and the app can't load the content. Incoming calls from these apps are snoozed | ☐ |
 | 17 | Deny notification permission | Session still works; no status notification | ☐ |
 | 18 | iOS: pick apps and shield | Shield screen appears when opening them | ☐ |
 | 19 | iOS: shields removed at session end, app closed | Apps open normally | ☐ |

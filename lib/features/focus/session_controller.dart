@@ -97,7 +97,10 @@ class SessionActions {
         packages: draft.packages,
         mode: draft.mode,
         duration: draft.duration,
-        notificationManagement: draft.notificationManagement,
+        // One app-wide setting: apps like Instagram and Messenger still get
+        // messages through Google's push service while offline, so hiding
+        // their notifications is what makes a session feel offline.
+        notificationManagement: ref.read(settingsProvider).notificationManagementByDefault,
       ));
       ref.read(restrictionStatusProvider.notifier).set(status);
       if (draft.profileId != null) {
