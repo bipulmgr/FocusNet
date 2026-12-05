@@ -80,9 +80,20 @@ class FocusNotificationFilter : NotificationListenerService() {
             return nm.isNotificationListenerAccessGranted(ComponentName(context, FocusNotificationFilter::class.java))
         }
 
-        /** Clears already-visible notifications from restricted apps when a session starts. */
-        fun sweep(@Suppress("UNUSED_PARAMETER") context: Context) {
-            connected?.sweepActive()
+        /**
+         * Clears already-visible notifications from restricted apps when a
+         * session starts. Some phones (MIUI/HyperOS, ColorOS…) unbind
+         * notification listeners when the app's process is killed; if access
+         * is granted but the listener isn't connected, ask Android to rebind
+         * it (onListenerConnected then sweeps).
+         */
+        fun sweep(context: Context) {
+            val c = connected
+            if (c != null) {
+                c.sweepActive()
+            } else if (isGranted(context)) {
+                runCatching { requestRebind(ComponentName(context, FocusNotificationFilter::class.java)) }
+            }
         }
     }
 }

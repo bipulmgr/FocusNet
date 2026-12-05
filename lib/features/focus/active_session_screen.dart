@@ -126,6 +126,7 @@ class ActiveSessionScreen extends ConsumerWidget {
                 },
               ),
             ),
+          const _NotificationHidingNotice(),
           _Facts(status: status),
           const SizedBox(height: 16),
           if (pkgs.isNotEmpty)
@@ -252,6 +253,39 @@ class _Facts extends StatelessWidget {
         fact('ends', status.endsAt == null ? 'When you stop' : formatClock(status.endsAt!)),
         fact('offline now', '$count'),
       ],
+    );
+  }
+}
+
+/// Says plainly when notifications from offline apps can still show up,
+/// and offers the fix. Google's push service delivers messages and calls for
+/// apps like Instagram and Messenger even while the apps themselves are offline.
+class _NotificationHidingNotice extends ConsumerWidget {
+  const _NotificationHidingNotice();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final caps = ref.watch(capabilitiesProvider).value;
+    final status = ref.watch(restrictionStatusProvider);
+    final perms = ref.watch(permissionsProvider).value;
+    if (caps == null || !caps.isAndroid || !caps.supportsNotificationDismissal || perms == null) return const SizedBox.shrink();
+    if (status.state != EngineState.active) return const SizedBox.shrink();
+
+    final String message;
+    String? action;
+    VoidCallback? onAction;
+    if (!perms.notificationListener.isGranted) {
+      message = 'Messages and calls from offline apps can still show as notifications. Allow Notification access so FocusNet can hide them.';
+      action = 'Allow';
+      onAction = () => ref.read(platformProvider).openNotificationListenerSettings().catchError((Object _) {});
+    } else if (!status.notificationManagement) {
+      message = 'This session is not hiding notifications from offline apps. Turn on "Hide notifications from offline apps" in Settings, then start a new session.';
+    } else {
+      return const SizedBox.shrink();
+    }
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 16),
+      child: Notice(message: message, action: action, onAction: onAction),
     );
   }
 }
