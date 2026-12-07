@@ -107,6 +107,22 @@ class FocusNotificationFilter : NotificationListenerService() {
             return nm.isNotificationListenerAccessGranted(ComponentName(context, FocusNotificationFilter::class.java))
         }
 
+        /**
+         * True when a call that must ring is showing: a ringing notification
+         * of category CALL from an app that is not offline (the phone app,
+         * an online VoIP app). Null when the listener is not bound.
+         */
+        fun allowedCallShowing(context: Context): Boolean? {
+            val c = connected ?: return null
+            val session = SessionStore.get(context).load()
+            val offline = session?.enforcedPackages?.toSet() ?: emptySet()
+            val list = runCatching { c.activeNotifications }.getOrNull() ?: return null
+            return list.any {
+                it.notification.category == Notification.CATEGORY_CALL &&
+                    it.packageName != context.packageName && it.packageName !in offline
+            }
+        }
+
         /** True while Android has this listener bound and delivering notifications. */
         val isConnected: Boolean get() = connected != null
 
