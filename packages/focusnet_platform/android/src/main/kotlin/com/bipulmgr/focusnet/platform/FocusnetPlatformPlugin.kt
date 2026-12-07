@@ -145,6 +145,10 @@ class FocusnetPlatformPlugin :
                     if (Build.VERSION.SDK_INT < 30 || !launch(detail)) launch(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
                     result.success(null)
                 }
+                "setSilenceDuringSessions" -> {
+                    RingSilencer.setSessionSilenceEnabled(context, call.argument<Boolean>("enabled") ?: true)
+                    result.success(null)
+                }
                 "openAutostartSettings" -> {
                     OemAutostart.settingsIntents(context).firstOrNull { launch(it) }
                     result.success(null)

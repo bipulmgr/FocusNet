@@ -28,8 +28,12 @@ class SettingsController extends Notifier<AppSettings> {
   AppSettings build() => ref.watch(settingsRepoProvider).load();
 
   Future<void> update(AppSettings Function(AppSettings) change) async {
+    final before = state;
     state = change(state);
     await ref.read(settingsRepoProvider).save(state);
+    if (before.silenceDuringSessions != state.silenceDuringSessions) {
+      await ref.read(platformProvider).setSilenceDuringSessions(state.silenceDuringSessions).catchError((Object _) {});
+    }
   }
 
   Future<void> setTheme(ThemeMode m) => update((s) => s.copyWith(themeMode: m));

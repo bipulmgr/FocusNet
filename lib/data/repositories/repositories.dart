@@ -122,6 +122,7 @@ class SettingsRepository {
         notificationManagementByDefault: _prefs.getBool('hide_notifs') ?? true,
         onboardingCompleted: _prefs.getBool('onboarded') ?? false,
         hapticsEnabled: _prefs.getBool('haptics') ?? true,
+        silenceDuringSessions: _prefs.getBool('silence_sessions') ?? true,
       );
 
   List<String> manualSelection() => _prefs.getStringList('manual_apps') ?? const [];
@@ -133,5 +134,6 @@ class SettingsRepository {
     await _prefs.setBool('hide_notifs', s.notificationManagementByDefault);
     await _prefs.setBool('onboarded', s.onboardingCompleted);
     await _prefs.setBool('haptics', s.hapticsEnabled);
+    await _prefs.setBool('silence_sessions', s.silenceDuringSessions);
   }
 }

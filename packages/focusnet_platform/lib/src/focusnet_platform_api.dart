@@ -25,6 +25,9 @@ abstract class FocusNetPlatform {
 
   /// Xiaomi only: opens the Autostart screen (falls back to app info).
   Future<void> openAutostartSettings();
+
+  /// Android: whether sessions put the phone in Silent (default true).
+  Future<void> setSilenceDuringSessions(bool enabled);
   Future<void> openVpnSettings();
 
   /// iOS only: Screen Time (Family Controls) individual authorization.
@@ -128,6 +131,9 @@ class MethodChannelFocusNetPlatform implements FocusNetPlatform {
 
   @override
   Future<void> openAutostartSettings() => _call<void>('openAutostartSettings');
+
+  @override
+  Future<void> setSilenceDuringSessions(bool enabled) => _call<void>('setSilenceDuringSessions', {'enabled': enabled});
 
   @override
   Future<void> openVpnSettings() => _call<void>('openVpnSettings');

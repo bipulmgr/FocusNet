@@ -84,6 +84,14 @@ class SettingsScreen extends ConsumerWidget {
                     value: settings.notificationManagementByDefault,
                     onChanged: (v) => ctl.update((s) => s.copyWith(notificationManagementByDefault: v)),
                   ),
+                if (caps.isAndroid)
+                  SwitchListTile(
+                    title: const Text('Silence phone during sessions'),
+                    subtitle: const Text('Keeps calls from offline apps like Messenger and Instagram from ringing. '
+                        'Phone calls show but do not ring until the session ends.'),
+                    value: settings.silenceDuringSessions,
+                    onChanged: (v) => ctl.update((s) => s.copyWith(silenceDuringSessions: v)),
+                  ),
                 ListTile(
                   title: const Text('Schedules'),
                   trailing: const Icon(Icons.chevron_right_rounded),

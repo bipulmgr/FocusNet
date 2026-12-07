@@ -222,6 +222,7 @@ class AppSettings {
     this.notificationManagementByDefault = true,
     this.onboardingCompleted = false,
     this.hapticsEnabled = true,
+    this.silenceDuringSessions = true,
   });
 
   final ThemeMode themeMode;
@@ -230,12 +231,17 @@ class AppSettings {
   final bool onboardingCompleted;
   final bool hapticsEnabled;
 
+  /// Android: put the phone in Silent while apps are offline, so offline
+  /// apps' own call ringtones (delivered through Google's push) stay quiet.
+  final bool silenceDuringSessions;
+
   AppSettings copyWith({
     ThemeMode? themeMode,
     Duration? defaultFocusDuration,
     bool? notificationManagementByDefault,
     bool? onboardingCompleted,
     bool? hapticsEnabled,
+    bool? silenceDuringSessions,
   }) =>
       AppSettings(
         themeMode: themeMode ?? this.themeMode,
@@ -243,5 +249,6 @@ class AppSettings {
         notificationManagementByDefault: notificationManagementByDefault ?? this.notificationManagementByDefault,
         onboardingCompleted: onboardingCompleted ?? this.onboardingCompleted,
         hapticsEnabled: hapticsEnabled ?? this.hapticsEnabled,
+        silenceDuringSessions: silenceDuringSessions ?? this.silenceDuringSessions,
       );
 }

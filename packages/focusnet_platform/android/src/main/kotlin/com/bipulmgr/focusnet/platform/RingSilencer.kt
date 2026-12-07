@@ -24,7 +24,8 @@ object RingSilencer {
     private const val TAG = "FocusRingSilencer"
     private const val PREFS = "focusnet_ring"
     private const val KEY_MUTED_AT = "muted_at_wall"
-    private const val KEY_PREV_MODE = "prev_ringer_mode"
+    private const val KEY_SILENCE_SESSIONS = "silence_sessions"
+    private const val KEY_SESSION_PREV_MODE = "session_prev_ringer_mode"
     private const val CHECK_MS = 1_000L
     private const val GRACE_MS = 2_500L
     private const val MAX_MUTE_MS = 90_000L
@@ -91,23 +92,12 @@ object RingSilencer {
             return
         }
         if (am.mode == AudioManager.MODE_IN_CALL) return // never touch audio during a real call
-        val before = am.ringerMode
-        if (before == AudioManager.RINGER_MODE_SILENT) return
-        // Silent (not just a muted ring stream) also stops the app's own
-        // ring vibration: Android drops ringtone vibrations in silent mode,
-        // while a muted ring stream only switches the phone to vibrate.
-        val nm = ctx.getSystemService(android.app.NotificationManager::class.java)
-        val usedSilentMode = nm?.isNotificationPolicyAccessGranted == true &&
-            runCatching { am.ringerMode = AudioManager.RINGER_MODE_SILENT }.isSuccess &&
-            am.ringerMode == AudioManager.RINGER_MODE_SILENT
-        if (!usedSilentMode) {
-            if (before != AudioManager.RINGER_MODE_NORMAL || am.isStreamMute(AudioManager.STREAM_RING)) return
-            val ok = runCatching {
-                am.adjustStreamVolume(AudioManager.STREAM_RING, AudioManager.ADJUST_MUTE, 0)
-            }.onFailure { Log.w(TAG, "mute failed", it) }.isSuccess
-            if (!ok) return
-        }
-        prefs(ctx).edit().putInt(KEY_PREV_MODE, if (usedSilentMode) before else -1).apply()
+        if (sessionSilenceActive(ctx)) return // the phone is already silent for the whole session
+        if (am.ringerMode != AudioManager.RINGER_MODE_NORMAL || am.isStreamMute(AudioManager.STREAM_RING)) return
+        val ok = runCatching {
+            am.adjustStreamVolume(AudioManager.STREAM_RING, AudioManager.ADJUST_MUTE, 0)
+        }.onFailure { Log.w(TAG, "mute failed", it) }.isSuccess
+        if (!ok) return
         mutedAt = SystemClock.elapsedRealtime()
         prefs(ctx).edit().putLong(KEY_MUTED_AT, System.currentTimeMillis()).commit()
         Log.i(TAG, "muted ringer for an offline app's call")
@@ -122,19 +112,58 @@ object RingSilencer {
         if (mutedAt == 0L && p.getLong(KEY_MUTED_AT, 0L) == 0L) return
         handler.removeCallbacks(check)
         mutedAt = 0L
-        val prevMode = p.getInt(KEY_PREV_MODE, -1)
-        p.edit().remove(KEY_MUTED_AT).remove(KEY_PREV_MODE).commit()
+        p.edit().remove(KEY_MUTED_AT).commit()
         val am = ctx.getSystemService(AudioManager::class.java) ?: return
-        if (prevMode >= 0) {
-            // Only undo our own change: leave it if the user picked a mode meanwhile.
-            if (am.ringerMode == AudioManager.RINGER_MODE_SILENT) {
-                runCatching { am.ringerMode = prevMode }.onFailure { Log.w(TAG, "ringer restore failed", it) }
-            }
-        } else {
-            runCatching { am.adjustStreamVolume(AudioManager.STREAM_RING, AudioManager.ADJUST_UNMUTE, 0) }
-                .onFailure { Log.w(TAG, "unmute failed", it) }
-        }
+        runCatching { am.adjustStreamVolume(AudioManager.STREAM_RING, AudioManager.ADJUST_UNMUTE, 0) }
+            .onFailure { Log.w(TAG, "unmute failed", it) }
         Log.i(TAG, "ringer restored ($reason)")
+    }
+
+    // ---------------------------------------------------- whole-session silence
+
+    /** User setting "Silence phone during sessions" (on by default). */
+    fun setSessionSilenceEnabled(context: Context, enabled: Boolean) {
+        val ctx = context.applicationContext
+        prefs(ctx).edit().putBoolean(KEY_SILENCE_SESSIONS, enabled).commit()
+        if (!FocusVpnService.running) return
+        if (enabled) sessionStarted(ctx) else sessionStopped(ctx)
+    }
+
+    private fun sessionSilenceActive(ctx: Context) = prefs(ctx).getInt(KEY_SESSION_PREV_MODE, -1) >= 0
+
+    /**
+     * Puts the phone in Silent while apps are offline. Offline VoIP apps get
+     * call invites through Google's push service and ring by themselves, and
+     * Android plays a notification's own sound before any listener sees it,
+     * so only a silent phone keeps them quiet. Restored when the session
+     * pauses or ends, unless the user changed the mode meanwhile.
+     */
+    fun sessionStarted(context: Context) {
+        val ctx = context.applicationContext
+        val p = prefs(ctx)
+        if (!p.getBoolean(KEY_SILENCE_SESSIONS, true) || sessionSilenceActive(ctx)) return
+        val am = ctx.getSystemService(AudioManager::class.java) ?: return
+        val nm = ctx.getSystemService(android.app.NotificationManager::class.java) ?: return
+        if (!nm.isNotificationPolicyAccessGranted) return
+        val before = am.ringerMode
+        if (before == AudioManager.RINGER_MODE_SILENT) return
+        restore(ctx, "session silence") // undo a per-ring mute first
+        runCatching { am.ringerMode = AudioManager.RINGER_MODE_SILENT }.onFailure { Log.w(TAG, "silent failed", it); return }
+        p.edit().putInt(KEY_SESSION_PREV_MODE, before).commit()
+        Log.i(TAG, "phone silenced for the session (was $before)")
+    }
+
+    fun sessionStopped(context: Context) {
+        val ctx = context.applicationContext
+        val p = prefs(ctx)
+        val prev = p.getInt(KEY_SESSION_PREV_MODE, -1)
+        if (prev < 0) return
+        p.edit().remove(KEY_SESSION_PREV_MODE).commit()
+        val am = ctx.getSystemService(AudioManager::class.java) ?: return
+        if (am.ringerMode == AudioManager.RINGER_MODE_SILENT) {
+            runCatching { am.ringerMode = prev }.onFailure { Log.w(TAG, "ringer restore failed", it) }
+        }
+        Log.i(TAG, "phone ringer restored after the session")
     }
 
     private fun ringtonePlaying(ctx: Context): Boolean {

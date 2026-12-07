@@ -79,6 +79,9 @@ class FakeFocusNetPlatform implements FocusNetPlatform {
   Future<void> openAutostartSettings() async {}
 
   @override
+  Future<void> setSilenceDuringSessions(bool enabled) async {}
+
+  @override
   Future<void> openVpnSettings() async {}
 
   @override

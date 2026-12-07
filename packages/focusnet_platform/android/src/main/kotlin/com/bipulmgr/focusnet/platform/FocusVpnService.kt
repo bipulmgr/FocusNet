@@ -156,6 +156,7 @@ class FocusVpnService : VpnService() {
         mainHandler.removeCallbacks(listenerWatchdog)
         mainHandler.postDelayed(listenerWatchdog, LISTENER_CHECK_MS)
         RingSilencer.startWatching(applicationContext)
+        RingSilencer.sessionStarted(applicationContext)
         promoteToForeground(FocusNotifications.sessionNotification(this, SessionStore.get(this).load() ?: session))
     }
 
@@ -189,6 +190,7 @@ class FocusVpnService : VpnService() {
     fun shutdown() {
         mainHandler.removeCallbacks(listenerWatchdog)
         RingSilencer.stopWatching(applicationContext)
+        RingSilencer.sessionStopped(applicationContext)
         drainer?.stop()
         drainer = null
         runCatching { tunnel?.close() }
