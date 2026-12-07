@@ -280,6 +280,7 @@ object FocusEngine {
     }
 
     private fun finish(context: Context, s: ActiveSession, reason: String) {
+        RingSilencer.restore(context, "session ended")
         val store = SessionStore.get(context)
         val now = System.currentTimeMillis()
         val endedAt = if (reason == "expired" || reason == "schedule_end") minOf(now, s.endsAt ?: now) else now

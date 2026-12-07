@@ -44,12 +44,19 @@ object ScheduleManager {
         cancelAlarm(context, id)
     }
 
-    fun rearmAll(context: Context) {
+    fun rearmAll(context: Context, startInProgress: Boolean = false) {
         val now = System.currentTimeMillis()
         val zone = ZoneId.systemDefault()
         for (s in parse(SessionStore.get(context).schedulesJson)) {
             val id = s.getString("id")
             if (!s.optBoolean("enabled", true)) { cancelAlarm(context, id); continue }
+            // The phone was off (or the clock/zone changed) when this window
+            // began: start the occurrence that is in progress now instead of
+            // waiting for the next one.
+            if (startInProgress && SessionStore.get(context).load() == null && ScheduleMath.activeOccurrence(window(s), now, zone) != null) {
+                onScheduleAlarm(context, id) // starts it, then re-arms everything
+                return
+            }
             val next = ScheduleMath.nextOccurrence(window(s), now, zone)
             if (next == null) cancelAlarm(context, id) else FocusEngine.setAlarm(context, next.startMs, alarmIntent(context, id))
         }

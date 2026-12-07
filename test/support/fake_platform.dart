@@ -76,6 +76,9 @@ class FakeFocusNetPlatform implements FocusNetPlatform {
   Future<void> openExactAlarmSettings() async {}
 
   @override
+  Future<void> openAutostartSettings() async {}
+
+  @override
   Future<void> openVpnSettings() async {}
 
   @override

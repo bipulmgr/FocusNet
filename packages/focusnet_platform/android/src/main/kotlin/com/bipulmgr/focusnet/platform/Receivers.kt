@@ -59,7 +59,9 @@ class FocusBootReceiver : BroadcastReceiver() {
             "android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED",
             -> {
                 FocusEngine.reconcile(app)
-                ScheduleManager.rearmAll(app)
+                // Boot or clock change may land inside a window that began while the
+                // phone was off or before the change: start it now.
+                ScheduleManager.rearmAll(app, startInProgress = intent.action != Intent.ACTION_MY_PACKAGE_REPLACED)
             }
         }
     }

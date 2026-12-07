@@ -22,6 +22,9 @@ abstract class FocusNetPlatform {
   Future<bool> requestNotificationPermission();
   Future<void> openNotificationListenerSettings();
   Future<void> openExactAlarmSettings();
+
+  /// Xiaomi only: opens the Autostart screen (falls back to app info).
+  Future<void> openAutostartSettings();
   Future<void> openVpnSettings();
 
   /// iOS only: Screen Time (Family Controls) individual authorization.
@@ -122,6 +125,9 @@ class MethodChannelFocusNetPlatform implements FocusNetPlatform {
 
   @override
   Future<void> openExactAlarmSettings() => _call<void>('openExactAlarmSettings');
+
+  @override
+  Future<void> openAutostartSettings() => _call<void>('openAutostartSettings');
 
   @override
   Future<void> openVpnSettings() => _call<void>('openVpnSettings');

@@ -145,6 +145,10 @@ class FocusnetPlatformPlugin :
                     if (Build.VERSION.SDK_INT < 30 || !launch(detail)) launch(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
                     result.success(null)
                 }
+                "openAutostartSettings" -> {
+                    OemAutostart.settingsIntents(context).firstOrNull { launch(it) }
+                    result.success(null)
+                }
                 "openExactAlarmSettings" -> {
                     if (Build.VERSION.SDK_INT >= 31) {
                         launch(Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:${context.packageName}")))
@@ -220,6 +224,7 @@ class FocusnetPlatformPlugin :
             "exactAlarms" to if (FocusEngine.canScheduleExact(context)) "granted" else "denied",
             "familyControls" to "notApplicable",
             "otherVpnActive" to FocusEngine.otherVpnActive(context),
+            "autostart" to OemAutostart.state(context),
         )
     }
 

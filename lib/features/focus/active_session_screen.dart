@@ -278,6 +278,10 @@ class _NotificationHidingNotice extends ConsumerWidget {
       message = 'Messages and calls from offline apps can still show as notifications. Allow Notification access so FocusNet can hide them.';
       action = 'Allow';
       onAction = () => ref.read(platformProvider).openNotificationListenerSettings().catchError((Object _) {});
+    } else if (status.notificationManagement && perms.autostart == GrantState.denied) {
+      message = 'Turn on Autostart for FocusNet. Without it, Xiaomi phones can stop FocusNet from hiding notifications of offline apps.';
+      action = 'Open settings';
+      onAction = () => ref.read(platformProvider).openAutostartSettings().catchError((Object _) {});
     } else if (!status.notificationManagement) {
       message = 'This session is not hiding notifications from offline apps. Turn on "Hide notifications from offline apps" in Settings, then start a new session.';
     } else {

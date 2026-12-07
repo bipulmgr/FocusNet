@@ -134,6 +134,7 @@ class PermissionSnapshot {
     required this.exactAlarms,
     required this.familyControls,
     this.otherVpnActive = false,
+    this.autostart = GrantState.notApplicable,
   });
 
   final GrantState vpn;
@@ -145,6 +146,10 @@ class PermissionSnapshot {
   /// True when another app's VPN is currently connected. Starting FocusNet
   /// would disconnect it (Android allows one VPN at a time).
   final bool otherVpnActive;
+
+  /// Xiaomi "Autostart". Off means MIUI won't restart FocusNet's notification
+  /// hiding or resume sessions in the background. notApplicable elsewhere.
+  final GrantState autostart;
 
   static const unknown = PermissionSnapshot(
     vpn: GrantState.notApplicable,
@@ -161,6 +166,7 @@ class PermissionSnapshot {
         exactAlarms: GrantState.parse(m['exactAlarms']),
         familyControls: GrantState.parse(m['familyControls']),
         otherVpnActive: m['otherVpnActive'] == true,
+        autostart: m.containsKey('autostart') ? GrantState.parse(m['autostart']) : GrantState.notApplicable,
       );
 }
 

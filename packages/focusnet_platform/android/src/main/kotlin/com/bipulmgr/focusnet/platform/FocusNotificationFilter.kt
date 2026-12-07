@@ -47,8 +47,24 @@ class FocusNotificationFilter : NotificationListenerService() {
     }
 
     private fun handle(sbn: StatusBarNotification) {
-        val session = SessionStore.get(this).load() ?: return
-        when (decide(sbn, session)) {
+        val session = SessionStore.get(this).load()
+        if (session == null) {
+            RingSilencer.restore(this, "no session")
+            return
+        }
+        val isCall = sbn.notification.category == Notification.CATEGORY_CALL
+        val action = decide(sbn, session)
+        if (isCall) {
+            if (action == Action.KEEP) {
+                // A real phone call (or an online app's call) must ring.
+                if (sbn.packageName != packageName) RingSilencer.restore(this, "allowed call")
+            } else {
+                // Offline VoIP apps play the ringtone themselves; hiding the
+                // notification alone leaves it ringing.
+                RingSilencer.silence(this)
+            }
+        }
+        when (action) {
             Action.KEEP -> Unit
             Action.CANCEL -> runCatching { cancelNotification(sbn.key) }
             // Ringing calls (Messenger, Instagram, Telegram…) are posted as

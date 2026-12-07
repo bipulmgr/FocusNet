@@ -76,6 +76,17 @@ class PermissionsScreen extends ConsumerWidget {
           action: 'Open settings',
           onTap: () => act(platform.openNotificationListenerSettings),
         ),
+        if (perms.autostart != GrantState.notApplicable)
+          _PermissionCard(
+            icon: Icons.restart_alt_rounded,
+            title: 'Autostart',
+            tag: 'Recommended',
+            body: 'Xiaomi phones stop FocusNet in the background unless Autostart is on. Without it, offline apps’ '
+                'notifications can come back after FocusNet is closed, and sessions don’t resume after a restart.',
+            state: perms.autostart,
+            action: 'Open settings',
+            onTap: () => act(platform.openAutostartSettings),
+          ),
         const _InfoCard(
           icon: Icons.apps_rounded,
           title: 'App list',
