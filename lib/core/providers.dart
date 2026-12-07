@@ -264,7 +264,8 @@ class SchedulesController extends AsyncNotifier<List<FocusSchedule>> {
         packages: p.selectedAppIds,
         mode: p.restrictionMode,
         enabled: s.isEnabled && (p.selectedAppIds.isNotEmpty || p.restrictionMode == RestrictionMode.allowlist),
-        notificationManagement: p.notificationManagementEnabled,
+        // Same app-wide setting as manual sessions (see SessionController).
+        notificationManagement: ref.read(settingsProvider).notificationManagementByDefault,
       ));
     }
     try {

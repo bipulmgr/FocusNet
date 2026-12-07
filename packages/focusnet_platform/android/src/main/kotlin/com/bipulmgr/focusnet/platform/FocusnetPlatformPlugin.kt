@@ -48,6 +48,7 @@ class FocusnetPlatformPlugin :
     override fun onAttachedToEngine(binding: FlutterPlugin.FlutterPluginBinding) {
         context = binding.applicationContext
         FocusNotifications.ensureChannels(context)
+        FocusNotificationFilter.ensureBound(context)
         methods = MethodChannel(binding.binaryMessenger, "focusnet/platform").also { it.setMethodCallHandler(this) }
         events = EventChannel(binding.binaryMessenger, "focusnet/status").also {
             it.setStreamHandler(object : EventChannel.StreamHandler {

@@ -39,6 +39,19 @@ class FocusVpnService : VpnService() {
     private var drainer: Drainer? = null
     private var screenReceiver: BroadcastReceiver? = null
 
+    // While a session runs, keep the notification listener bound: some
+    // phones unbind it silently and restricted apps' notifications then
+    // show again (see FocusNotificationFilter.ensureBound).
+    private val listenerWatchdog = object : Runnable {
+        override fun run() {
+            if (!running) return
+            if (SessionStore.get(this@FocusVpnService).load()?.notificationManagement == true) {
+                FocusNotificationFilter.ensureBound(applicationContext)
+            }
+            mainHandler.postDelayed(this, LISTENER_CHECK_MS)
+        }
+    }
+
     override fun onCreate() {
         super.onCreate()
         instance = this
@@ -140,6 +153,8 @@ class FocusVpnService : VpnService() {
         enforcedNow = enforced.toList()
         running = true
         FocusEngine.onEnforcementActive(applicationContext, enforced)
+        mainHandler.removeCallbacks(listenerWatchdog)
+        mainHandler.postDelayed(listenerWatchdog, LISTENER_CHECK_MS)
         promoteToForeground(FocusNotifications.sessionNotification(this, SessionStore.get(this).load() ?: session))
     }
 
@@ -171,6 +186,7 @@ class FocusVpnService : VpnService() {
 
     /** Closes the tunnel (restoring normal connectivity) and stops the service. */
     fun shutdown() {
+        mainHandler.removeCallbacks(listenerWatchdog)
         drainer?.stop()
         drainer = null
         runCatching { tunnel?.close() }
@@ -273,6 +289,7 @@ class FocusVpnService : VpnService() {
         const val ACTION_STOP = "com.bipulmgr.focusnet.action.STOP_VPN"
 
         private const val MTU = 1500
+        private const val LISTENER_CHECK_MS = 30_000L
         private const val TUN_V4 = "10.215.173.1"
         private const val TUN_V6 = "fd66:f0c5:7e70::1"
         private const val DNS_V4 = "10.215.173.53"

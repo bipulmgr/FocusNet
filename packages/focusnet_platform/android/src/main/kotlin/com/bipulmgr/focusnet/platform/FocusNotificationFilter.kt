@@ -3,6 +3,11 @@ package com.bipulmgr.focusnet.platform
 import android.app.Notification
 import android.content.ComponentName
 import android.content.Context
+import android.content.pm.PackageManager
+import android.os.Handler
+import android.os.Looper
+import android.os.SystemClock
+import android.util.Log
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
 
@@ -64,8 +69,14 @@ class FocusNotificationFilter : NotificationListenerService() {
         if (AppCatalog.protectedPackages(this).containsKey(pkg)) return Action.KEEP
         val n = sbn.notification
         if (n.category == Notification.CATEGORY_ALARM) return Action.KEEP
+        // Incoming calls: many apps (Messenger, Telegram, Signal…) ring from a
+        // foreground service, so check the call category before the FGS rule
+        // below or the ringing call is never hidden.
+        if (n.category == Notification.CATEGORY_CALL) {
+            return if (sbn.isOngoing || (n.flags and Notification.FLAG_FOREGROUND_SERVICE) != 0) Action.SNOOZE else Action.CANCEL
+        }
         if ((n.flags and Notification.FLAG_FOREGROUND_SERVICE) != 0) return Action.KEEP
-        if (sbn.isOngoing) return if (n.category == Notification.CATEGORY_CALL) Action.SNOOZE else Action.KEEP
+        if (sbn.isOngoing) return Action.KEEP
         return Action.CANCEL
     }
 
@@ -80,20 +91,52 @@ class FocusNotificationFilter : NotificationListenerService() {
             return nm.isNotificationListenerAccessGranted(ComponentName(context, FocusNotificationFilter::class.java))
         }
 
+        /** True while Android has this listener bound and delivering notifications. */
+        val isConnected: Boolean get() = connected != null
+
         /**
          * Clears already-visible notifications from restricted apps when a
-         * session starts. Some phones (MIUI/HyperOS, ColorOS…) unbind
-         * notification listeners when the app's process is killed; if access
-         * is granted but the listener isn't connected, ask Android to rebind
-         * it (onListenerConnected then sweeps).
+         * session starts, and makes sure the listener is actually bound.
          */
         fun sweep(context: Context) {
             val c = connected
-            if (c != null) {
-                c.sweepActive()
-            } else if (isGranted(context)) {
-                runCatching { requestRebind(ComponentName(context, FocusNotificationFilter::class.java)) }
-            }
+            if (c != null) c.sweepActive() else ensureBound(context)
         }
+
+        private val mainHandler = Handler(Looper.getMainLooper())
+        @Volatile private var lastToggleAt = 0L
+
+        /**
+         * Notification access can be granted while the listener is not bound:
+         * MIUI/HyperOS (and some ColorOS/OneUI builds) unbind listeners when
+         * they kill the app's process and never bind them again, so nothing
+         * is hidden although the switch in Settings is on. Ask Android to
+         * rebind; if it ignores that (MIUI does), disable and re-enable the
+         * listener component, which makes the notification service bind it
+         * again. onListenerConnected then sweeps.
+         */
+        fun ensureBound(context: Context) {
+            if (connected != null || !isGranted(context)) return
+            val app = context.applicationContext
+            val component = ComponentName(app, FocusNotificationFilter::class.java)
+            runCatching { requestRebind(component) }
+            mainHandler.postDelayed({
+                if (connected != null || !isGranted(app)) return@postDelayed
+                val now = SystemClock.elapsedRealtime()
+                if (lastToggleAt != 0L && now - lastToggleAt < MIN_TOGGLE_INTERVAL_MS) return@postDelayed
+                lastToggleAt = now
+                Log.i(TAG, "listener not bound after rebind request; toggling component")
+                runCatching {
+                    val pm = app.packageManager
+                    pm.setComponentEnabledSetting(component, PackageManager.COMPONENT_ENABLED_STATE_DISABLED, PackageManager.DONT_KILL_APP)
+                    pm.setComponentEnabledSetting(component, PackageManager.COMPONENT_ENABLED_STATE_ENABLED, PackageManager.DONT_KILL_APP)
+                }.onFailure { Log.w(TAG, "component toggle failed", it) }
+                runCatching { requestRebind(component) }
+            }, REBIND_GRACE_MS)
+        }
+
+        private const val TAG = "FocusNotifFilter"
+        private const val REBIND_GRACE_MS = 2_000L
+        private const val MIN_TOGGLE_INTERVAL_MS = 60_000L
     }
 }
