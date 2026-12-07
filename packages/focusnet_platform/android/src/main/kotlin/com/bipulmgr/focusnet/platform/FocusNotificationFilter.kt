@@ -26,6 +26,8 @@ import android.service.notification.StatusBarNotification
  */
 class FocusNotificationFilter : NotificationListenerService() {
 
+    private var sweeping = false
+
     override fun onListenerConnected() {
         super.onListenerConnected()
         connected = this
@@ -41,9 +43,14 @@ class FocusNotificationFilter : NotificationListenerService() {
         handle(sbn)
     }
 
+    override fun onNotificationRemoved(sbn: StatusBarNotification) {
+        SoundRelay.onNotificationRemoved(sbn)
+    }
+
     fun sweepActive() {
         val list = runCatching { activeNotifications }.getOrNull() ?: return
-        list.forEach(::handle)
+        sweeping = true
+        try { list.forEach(::handle) } finally { sweeping = false }
     }
 
     private fun handle(sbn: StatusBarNotification) {
@@ -65,7 +72,7 @@ class FocusNotificationFilter : NotificationListenerService() {
             }
         }
         when (action) {
-            Action.KEEP -> Unit
+            Action.KEEP -> if (!sweeping) SoundRelay.onAllowedNotification(this, sbn)
             Action.CANCEL -> runCatching { cancelNotification(sbn.key) }
             // Ringing calls (Messenger, Instagram, Telegram…) are posted as
             // ongoing notifications, which listeners can't cancel. Snoozing

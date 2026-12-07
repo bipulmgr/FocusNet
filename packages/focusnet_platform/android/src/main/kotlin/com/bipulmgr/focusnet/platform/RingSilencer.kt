@@ -26,6 +26,8 @@ object RingSilencer {
     private const val KEY_MUTED_AT = "muted_at_wall"
     private const val KEY_SILENCE_SESSIONS = "silence_sessions"
     private const val KEY_SESSION_PREV_MODE = "session_prev_ringer_mode"
+    private const val KEY_SESSION_RING_LEVEL = "session_ring_level"
+    private const val KEY_SESSION_NOTIF_LEVEL = "session_notif_level"
     private const val CHECK_MS = 1_000L
     private const val GRACE_MS = 2_500L
     private const val MAX_MUTE_MS = 90_000L
@@ -131,6 +133,18 @@ object RingSilencer {
 
     private fun sessionSilenceActive(ctx: Context) = prefs(ctx).getInt(KEY_SESSION_PREV_MODE, -1) >= 0
 
+    /** Ringer mode before FocusNet silenced the phone for the session, or null if it didn't. */
+    fun sessionPrevMode(context: Context): Int? =
+        prefs(context.applicationContext).getInt(KEY_SESSION_PREV_MODE, -1).takeIf { it >= 0 }
+
+    /** Ring volume (0..1) before the session silenced the phone. */
+    fun sessionRingLevel(context: Context): Float =
+        prefs(context.applicationContext).getFloat(KEY_SESSION_RING_LEVEL, 0.7f)
+
+    /** Notification volume (0..1) before the session silenced the phone. */
+    fun sessionNotificationLevel(context: Context): Float =
+        prefs(context.applicationContext).getFloat(KEY_SESSION_NOTIF_LEVEL, 0.7f)
+
     /**
      * Puts the phone in Silent while apps are offline. Offline VoIP apps get
      * call invites through Google's push service and ring by themselves, and
@@ -148,6 +162,11 @@ object RingSilencer {
         val before = am.ringerMode
         if (before == AudioManager.RINGER_MODE_SILENT) return
         restore(ctx, "session silence") // undo a per-ring mute first
+        fun level(stream: Int) = runCatching {
+            am.getStreamVolume(stream).toFloat() / am.getStreamMaxVolume(stream).coerceAtLeast(1)
+        }.getOrDefault(0.7f)
+        p.edit().putFloat(KEY_SESSION_RING_LEVEL, level(AudioManager.STREAM_RING))
+            .putFloat(KEY_SESSION_NOTIF_LEVEL, level(AudioManager.STREAM_NOTIFICATION)).commit()
         runCatching { am.ringerMode = AudioManager.RINGER_MODE_SILENT }.onFailure { Log.w(TAG, "silent failed", it); return }
         p.edit().putInt(KEY_SESSION_PREV_MODE, before).commit()
         Log.i(TAG, "phone silenced for the session (was $before)")
@@ -155,6 +174,7 @@ object RingSilencer {
 
     fun sessionStopped(context: Context) {
         val ctx = context.applicationContext
+        SoundRelay.stopAll(ctx)
         val p = prefs(ctx)
         val prev = p.getInt(KEY_SESSION_PREV_MODE, -1)
         if (prev < 0) return
